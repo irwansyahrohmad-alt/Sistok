@@ -1,0 +1,147 @@
+<?php
+require_once '../../config/database.php';
+require_once '../../config/helpers.php';
+cek_role('petugas');
+
+$base = '../../';
+$page_title = 'Input Stok Keluar';
+
+$stmt = $pdo->prepare("SELECT * FROM notifikasi WHERE id_user = :id AND is_read = 0 ORDER BY created_at DESC LIMIT 5");
+$stmt->execute(['id' => $_SESSION['id_user']]);
+$daftar_notif = $stmt->fetchAll();
+$jumlah_notif = count($daftar_notif);
+
+// Hanya tampilkan produk yang stoknya > 0
+$daftar_produk = $pdo->query("SELECT id_produk, nama_produk, stok FROM produk WHERE stok > 0 ORDER BY nama_produk ASC")->fetchAll();
+
+include '../../includes/header.php';
+?>
+
+<div class="card stat-card">
+    <div class="card-body">
+        <div class="mb-4">
+            <h5 class="fw-bold mb-1 text-dark">Formulir Pengeluaran Stok Barang</h5>
+            <small class="text-muted">Catat barang inventaris yang keluar (penjualan, mutasi toko, atau rusak)</small>
+        </div>
+
+        <form action="proses.php" method="POST">
+<?= csrf_field() ?>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Tanggal Pengeluaran <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Keterangan / Alasan Keluar <span class="text-danger">*</span></label>
+                    <input type="text" name="keterangan" class="form-control" placeholder="Contoh: Penjualan toko, pemindahan display, retur" required>
+                </div>
+            </div>
+
+            <div class="border rounded-3 p-3 bg-light mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-dark">Daftar Item Barang Keluar</h6>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnTambahBaris">
+                        <i class="fa-solid fa-plus me-1"></i> Tambah Item
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered bg-white align-middle" id="tabelItem">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produk (Hanya yang memiliki stok)</th>
+                                <th style="width: 200px;">Jumlah Keluar (Unit)</th>
+                                <th style="width: 80px;" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="barisItemContainer">
+                            <tr>
+                                <td>
+                                    <select name="produk_id[]" class="form-select select-produk" required>
+                                        <option value="">-- Pilih Produk --</option>
+                                        <?php foreach ($daftar_produk as $p): ?>
+                                            <option value="<?= $p['id_produk'] ?>" data-max="<?= $p['stok'] ?>">
+                                                <?= clean($p['nama_produk']) ?> (Tersedia: <?= $p['stok'] ?> unit)
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" name="jumlah[]" class="form-control input-qty" min="1" value="1" required>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-hapus-baris" disabled>
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa-solid fa-paper-plane me-1"></i> Ajukan Stok Keluar ke Admin
+                </button>
+                <a href="index.php" class="btn btn-light border">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="templateBaris">
+    <tr>
+        <td>
+            <select name="produk_id[]" class="form-select select-produk" required>
+                <option value="">-- Pilih Produk --</option>
+                <?php foreach ($daftar_produk as $p): ?>
+                    <option value="<?= $p['id_produk'] ?>" data-max="<?= $p['stok'] ?>">
+                        <?= clean($p['nama_produk']) ?> (Tersedia: <?= $p['stok'] ?> unit)
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </td>
+        <td>
+            <input type="number" name="jumlah[]" class="form-control input-qty" min="1" value="1" required>
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-danger btn-hapus-baris">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+<script>
+    const container = document.getElementById('barisItemContainer');
+    const template = document.getElementById('templateBaris');
+    const btnTambah = document.getElementById('btnTambahBaris');
+
+    btnTambah.addEventListener('click', () => {
+        const clone = template.content.cloneNode(true);
+        container.appendChild(clone);
+        updateHapusButtons();
+    });
+
+    container.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-hapus-baris')) {
+            const row = e.target.closest('tr');
+            if (container.querySelectorAll('tr').length > 1) {
+                row.remove();
+                updateHapusButtons();
+            }
+        }
+    });
+
+    function updateHapusButtons() {
+        const rows = container.querySelectorAll('tr');
+        rows.forEach((r) => {
+            const btn = r.querySelector('.btn-hapus-baris');
+            if (btn) btn.disabled = (rows.length === 1);
+        });
+    }
+</script>
+
+<?php include '../../includes/footer.php'; ?>
+

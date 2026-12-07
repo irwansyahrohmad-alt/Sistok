@@ -1,0 +1,8 @@
+# Blokir akses langsung ke file sensitif (Apache)
+<FilesMatch "^(\.env.*|.*\.sql|.*\.md)$">
+    Require all denied
+</FilesMatch>
+<Files ".env.example">
+    Require all denied
+</Files>
+Options -Indexes

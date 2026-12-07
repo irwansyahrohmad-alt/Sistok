@@ -1,0 +1,11 @@
+# Tidak perlu / tidak boleh ikut diunggah ke Vercel
+.env
+.env.*
+.git
+.gitignore
+.htaccess
+**/.htaccess
+database
+*.sql
+*.md
+uploads
