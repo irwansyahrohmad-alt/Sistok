@@ -5,8 +5,9 @@
  * Kumpulan fungsi bantu yang dipakai di banyak halaman
  * =====================================================
  */
-date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
+
 require_once __DIR__ . '/env.php';
+date_default_timezone_set(env('APP_TIMEZONE', 'Asia/Jakarta'));
 
 /**
  * Apakah request datang lewat HTTPS (termasuk di belakang reverse proxy / hosting
@@ -170,7 +171,7 @@ function generate_no_transaksi($pdo, $prefix, $tabel)
 function catat_log($pdo, $id_user, $aktivitas)
 {
     $stmt = $pdo->prepare(
-        "INSERT INTO log_aktivitas (id_user, aktivitas, tanggal, jam)
+        "INSERT INTO log_aktivitas (id_user, aktivitas, tanggal, jam) 
          VALUES (:id_user, :aktivitas, CURRENT_DATE, CURRENT_TIME)"
     );
     $stmt->execute([
