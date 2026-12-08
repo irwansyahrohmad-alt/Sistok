@@ -71,6 +71,7 @@ CREATE TABLE stok_masuk (
     id_user INT NOT NULL,
     tanggal DATE NOT NULL,
     file_faktur VARCHAR(255) DEFAULT NULL,
+    bukti_data LONGTEXT DEFAULT NULL,
     status ENUM('pending', 'disetujui', 'ditolak') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_sm_supplier FOREIGN KEY (id_supplier) REFERENCES supplier(id_supplier) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -98,6 +99,7 @@ CREATE TABLE stok_keluar (
     id_user INT NOT NULL,
     tanggal DATE NOT NULL,
     keterangan TEXT,
+    bukti_data LONGTEXT DEFAULT NULL,
     status ENUM('pending', 'disetujui', 'ditolak') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_sk_user FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT ON UPDATE CASCADE

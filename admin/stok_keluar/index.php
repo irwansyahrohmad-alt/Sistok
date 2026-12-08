@@ -16,7 +16,7 @@ if (in_array($filter_status, ['pending', 'disetujui', 'ditolak'], true)) {
 }
 
 $stmt = $pdo->prepare("
-    SELECT sk.*, u.nama AS nama_petugas,
+    SELECT " . STOK_KELUAR_KOLOM_RINGAN . ", u.nama AS nama_petugas,
            (SELECT COUNT(*) FROM detail_stok_keluar d WHERE d.id_stok_keluar = sk.id_stok_keluar) AS total_item,
            (SELECT SUM(jumlah) FROM detail_stok_keluar d WHERE d.id_stok_keluar = sk.id_stok_keluar) AS total_qty
     FROM stok_keluar sk

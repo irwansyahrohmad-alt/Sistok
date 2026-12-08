@@ -243,7 +243,7 @@ function url_qr_produk($id_produk, $ukuran = 200)
  * @param string|null $mime MIME type jika sudah divalidasi
  * @return string|null
  */
-function kompres_gambar_ke_base64($path, $mime = null)
+function kompres_gambar_ke_base64($path, $mime = null, $lebar_maks = 600)
 {
     if (!file_exists($path)) {
         return null;
@@ -297,10 +297,10 @@ function kompres_gambar_ke_base64($path, $mime = null)
         return null;
     }
 
-    // Maksimal lebar 600px (jaga rasio, jangan diperbesar jika gambar lebih kecil)
-    if ($orig_w > 600) {
-        $new_w = 600;
-        $new_h = (int)round(($orig_h / $orig_w) * 600);
+    // Maksimal lebar $lebar_maks px (jaga rasio, jangan diperbesar jika gambar lebih kecil)
+    if ($orig_w > $lebar_maks) {
+        $new_w = (int)$lebar_maks;
+        $new_h = (int)round(($orig_h / $orig_w) * $lebar_maks);
     } else {
         $new_w = $orig_w;
         $new_h = $orig_h;
@@ -352,6 +352,78 @@ function gambar_produk_url($produk)
         return base_url('uploads/produk/' . rawurlencode($produk['gambar']));
     }
     return null;
+}
+
+/**
+ * Kolom header transaksi TANPA isi bukti_data (besar). Pakai pada query daftar/detail;
+ * keberadaan bukti cukup dibaca dari kolom ada_bukti.
+ */
+define('STOK_MASUK_KOLOM_RINGAN',
+    'sm.id_stok_masuk, sm.no_transaksi, sm.id_supplier, sm.id_user, sm.tanggal, sm.file_faktur, '
+    . 'sm.status, sm.created_at, CASE WHEN sm.bukti_data IS NOT NULL THEN 1 ELSE 0 END AS ada_bukti');
+define('STOK_KELUAR_KOLOM_RINGAN',
+    'sk.id_stok_keluar, sk.no_transaksi, sk.id_user, sk.tanggal, sk.keterangan, '
+    . 'sk.status, sk.created_at, CASE WHEN sk.bukti_data IS NOT NULL THEN 1 ELSE 0 END AS ada_bukti');
+
+/**
+ * Validasi & olah foto bukti barang yang diunggah petugas (wajib).
+ * Hasil: ['data' => Data URI JPEG atau null, 'error' => pesan atau null]
+ */
+function ambil_bukti_upload($field = 'bukti')
+{
+    $gagal = function ($pesan) {
+        return ['data' => null, 'error' => $pesan];
+    };
+
+    if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+        return $gagal('Bukti barang wajib dilampirkan (foto barang, nota, atau surat jalan).');
+    }
+
+    $f = $_FILES[$field];
+    if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE || $f['size'] > 3 * 1024 * 1024) {
+        return $gagal('Ukuran bukti terlalu besar (maksimal 3 MB).');
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK) {
+        return $gagal('Bukti gagal diunggah, silakan coba lagi.');
+    }
+
+    $ekstensi = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+    if (!in_array($ekstensi, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+        return $gagal('Bukti harus berupa gambar JPG, PNG, atau WEBP.');
+    }
+
+    $info = @getimagesize($f['tmp_name']);
+    if ($info === false || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        return $gagal('File bukti bukan gambar yang valid.');
+    }
+
+    $data = kompres_gambar_ke_base64($f['tmp_name'], $info['mime'], 1280);
+    if (!$data) {
+        return $gagal('Gambar bukti tidak dapat diproses.');
+    }
+
+    return ['data' => $data, 'error' => null];
+}
+
+/**
+ * Tampilkan kartu "Bukti Barang" di halaman detail transaksi.
+ * $jenis: 'masuk' | 'keluar'
+ */
+function tampilkan_bukti_transaksi($jenis, $id, $ada_bukti)
+{
+    $jenis = ($jenis === 'keluar') ? 'keluar' : 'masuk';
+
+    echo '<div class="card stat-card mb-4"><div class="card-body">';
+    echo '<h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-image me-2 text-muted"></i>Bukti Barang dari Petugas</h5>';
+    if ($ada_bukti) {
+        $url = clean(base_url('bukti_transaksi.php?jenis=' . $jenis . '&id=' . (int)$id));
+        echo '<a href="' . $url . '" target="_blank" rel="noopener" title="Buka ukuran penuh">';
+        echo '<img src="' . $url . '" alt="Bukti barang" class="img-fluid rounded border" style="max-height:420px;"></a>';
+        echo '<div class="small text-muted mt-2">Klik gambar untuk membuka ukuran penuh.</div>';
+    } else {
+        echo '<div class="alert alert-warning mb-0 small">Petugas tidak melampirkan bukti pada transaksi ini.</div>';
+    }
+    echo '</div></div>';
 }
 
 // -----------------------------------------------------

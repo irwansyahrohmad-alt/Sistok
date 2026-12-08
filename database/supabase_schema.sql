@@ -74,6 +74,7 @@ CREATE TABLE stok_masuk (
     id_user INT NOT NULL REFERENCES users(id_user) ON DELETE RESTRICT ON UPDATE CASCADE,
     tanggal DATE NOT NULL DEFAULT CURRENT_DATE,
     file_faktur VARCHAR(255) DEFAULT NULL,
+    bukti_data TEXT DEFAULT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'disetujui', 'ditolak')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -93,6 +94,7 @@ CREATE TABLE stok_keluar (
     id_user INT NOT NULL REFERENCES users(id_user) ON DELETE RESTRICT ON UPDATE CASCADE,
     tanggal DATE NOT NULL DEFAULT CURRENT_DATE,
     keterangan TEXT,
+    bukti_data TEXT DEFAULT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'disetujui', 'ditolak')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

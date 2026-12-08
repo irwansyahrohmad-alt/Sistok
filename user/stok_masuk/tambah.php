@@ -24,7 +24,7 @@ include '../../includes/header.php';
             <small class="text-muted">Catat barang inventaris baru yang tiba dari supplier</small>
         </div>
 
-        <form action="proses.php" method="POST">
+        <form action="proses.php" method="POST" enctype="multipart/form-data">
 <?= csrf_field() ?>
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
@@ -85,6 +85,13 @@ include '../../includes/header.php';
                 </div>
             </div>
 
+            <div class="mb-4">
+                <label class="form-label">Bukti Barang (Foto) <span class="text-danger">*</span></label>
+                <input type="file" name="bukti" id="inputBukti" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+                <div class="form-text">Lampirkan foto barang, nota, atau surat jalan agar Admin dapat memeriksa sebelum menyetujui. Format JPG, PNG, atau WEBP.</div>
+                <img id="previewBukti" class="mt-2 rounded border d-none" style="max-height:180px;" alt="Pratinjau bukti">
+            </div>
+
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary px-4">
                     <i class="fa-solid fa-paper-plane me-1"></i> Kirim untuk Disetujui Admin
@@ -92,6 +99,7 @@ include '../../includes/header.php';
                 <a href="index.php" class="btn btn-light border">Batal</a>
             </div>
         </form>
+<script src="<?= $base ?>assets/bukti_upload.js"></script>
     </div>
 </div>
 

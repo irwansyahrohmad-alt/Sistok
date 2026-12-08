@@ -1,0 +1,9 @@
+Taruh foto produk di folder ini, lalu jalankan dari folder proyek:
+
+    php database/impor_foto_produk.php --daftar     (lihat nama produk yang dikenali)
+    php database/impor_foto_produk.php              (impor semua foto)
+
+Nama file = nama produk, contoh:  Keyboard Mechanical RGB.jpg
+atau cukup id produk, contoh:     1.jpg
+Format: .jpg .jpeg .png .webp
+Foto disimpan di database, folder ini tidak perlu ikut di-commit.

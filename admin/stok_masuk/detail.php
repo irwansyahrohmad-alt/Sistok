@@ -9,7 +9,7 @@ $page_title = 'Detail Stok Masuk';
 $id = (int)($_GET['id'] ?? 0);
 
 $stmt = $pdo->prepare("
-    SELECT sm.*, s.nama_supplier, s.no_telepon, s.alamat, u.nama AS nama_petugas
+    SELECT " . STOK_MASUK_KOLOM_RINGAN . ", s.nama_supplier, s.no_telepon, s.alamat, u.nama AS nama_petugas
     FROM stok_masuk sm
     JOIN supplier s ON s.id_supplier = sm.id_supplier
     JOIN users u ON u.id_user = sm.id_user
@@ -125,6 +125,7 @@ include '../../includes/header.php';
                 </div>
             </div>
         </div>
+<?php tampilkan_bukti_transaksi('masuk', $id, !empty($transaksi['ada_bukti'])); ?>
     </div>
 
     <div class="col-lg-4">

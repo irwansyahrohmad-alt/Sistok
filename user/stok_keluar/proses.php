@@ -19,6 +19,13 @@ if (empty($produk_ids) || empty($keterangan)) {
     exit;
 }
 
+$bukti = ambil_bukti_upload('bukti');
+if ($bukti['error']) {
+    $_SESSION['flash_error'] = $bukti['error'];
+    header('Location: tambah.php');
+    exit;
+}
+
 try {
     $pdo->beginTransaction();
 
@@ -41,14 +48,15 @@ try {
 
     // Insert header
     $stmt = $pdo->prepare("
-        INSERT INTO stok_keluar (no_transaksi, id_user, tanggal, keterangan, status)
-        VALUES (:nota, :user, :tanggal, :ket, 'pending')
+        INSERT INTO stok_keluar (no_transaksi, id_user, tanggal, keterangan, status, bukti_data)
+        VALUES (:nota, :user, :tanggal, :ket, 'pending', :bukti)
     ");
     $stmt->execute([
         'nota'    => $no_transaksi,
         'user'    => $_SESSION['id_user'],
         'tanggal' => $tanggal,
-        'ket'     => $keterangan
+        'ket'     => $keterangan,
+        'bukti'   => $bukti['data']
     ]);
 
     $id_stok_keluar = get_last_insert_id($pdo, 'stok_keluar_id_stok_keluar_seq');

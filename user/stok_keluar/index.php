@@ -12,7 +12,7 @@ $daftar_notif = $stmt->fetchAll();
 $jumlah_notif = count($daftar_notif);
 
 $stmt = $pdo->prepare("
-    SELECT sk.*,
+    SELECT " . STOK_KELUAR_KOLOM_RINGAN . ",
            (SELECT COUNT(*) FROM detail_stok_keluar d WHERE d.id_stok_keluar = sk.id_stok_keluar) AS total_item,
            (SELECT SUM(jumlah) FROM detail_stok_keluar d WHERE d.id_stok_keluar = sk.id_stok_keluar) AS total_qty
     FROM stok_keluar sk

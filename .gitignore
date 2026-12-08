@@ -1,2 +1,4 @@
 .env
 *.log
+foto_produk/*
+!foto_produk/BACA-SAYA.txt
