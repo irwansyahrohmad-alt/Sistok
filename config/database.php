@@ -37,6 +37,22 @@ try {
     }
 
     $pdo = new PDO($dsn, $db_user, $db_pass, $options);
+
+    // Samakan zona waktu sesi database dengan aplikasi, supaya "hari ini" di database
+    // (CURRENT_DATE, created_at) sama dengan date() di PHP.
+    try {
+        $zona = env('APP_TIMEZONE', 'Asia/Jakarta');
+        if (preg_match('#^[A-Za-z_]+(/[A-Za-z_+-]+)*$#', $zona)) {
+            if ($db_driver === 'pgsql') {
+                $pdo->exec("SET TIME ZONE '" . $zona . "'");
+            } else {
+                $offset = (new DateTime('now', new DateTimeZone($zona)))->format('P');
+                $pdo->exec("SET time_zone = '" . $offset . "'");
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[SISTOK] Gagal mengatur zona waktu database: ' . $e->getMessage());
+    }
 } catch (Throwable $e) {
     // Detail error hanya masuk log server; ke layar hanya jika APP_DEBUG=true
     error_log('[SISTOK] Koneksi database gagal: ' . $e->getMessage());

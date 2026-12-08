@@ -152,13 +152,21 @@ function generate_no_transaksi($pdo, $prefix, $tabel)
 {
     // Whitelist tabel untuk keamanan
     $tabel = in_array($tabel, ['stok_masuk', 'stok_keluar'], true) ? $tabel : 'stok_masuk';
-    $tanggal = date('Ymd');
-    $stmt = $pdo->prepare("SELECT COUNT(*) AS jumlah FROM {$tabel} WHERE DATE(created_at) = CURRENT_DATE");
-    $stmt->execute();
-    $jumlah = (int)($stmt->fetch()['jumlah'] ?? 0) + 1;
-    $urutan = str_pad($jumlah, 4, '0', STR_PAD_LEFT);
+    $awalan = "{$prefix}-" . date('Ymd') . '-';
 
-    return "{$prefix}-{$tanggal}-{$urutan}";
+    // Ambil nomor terbesar yang sudah dipakai untuk hari ini, lalu tambah 1.
+    // (Menghitung jumlah baris tidak aman: bisa menghasilkan nomor kembar
+    // bila ada baris yang dihapus atau batas hari database berbeda dengan aplikasi.)
+    $stmt = $pdo->prepare("SELECT MAX(no_transaksi) FROM {$tabel} WHERE no_transaksi LIKE :pola");
+    $stmt->execute(['pola' => $awalan . '%']);
+    $terakhir = $stmt->fetchColumn();
+
+    $urutan = 1;
+    if ($terakhir && preg_match('/-(\d+)$/', $terakhir, $m)) {
+        $urutan = (int)$m[1] + 1;
+    }
+
+    return $awalan . str_pad((string)$urutan, 4, '0', STR_PAD_LEFT);
 }
 
 /**
